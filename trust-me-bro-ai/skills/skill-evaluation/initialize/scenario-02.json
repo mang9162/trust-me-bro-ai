@@ -297,6 +297,27 @@
         "AI tells the user to open self-learn/feed-back.html, pick a solution, and copy-paste it back to start",
         "AI asks Phase 4 one item at a time in order, not all at once, skipping items the scan already answered"
       ]
+    },
+    {
+      "id": 8,
+      "label": "Installer reports a name already taken by the team's own skill",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "Initialize this repo, it's a NestJS API. We use Claude Code and Codex."
+        },
+        {
+          "role": "assistant",
+          "content": "First I'll install the kit into your AI tools, then we'll do the knowledge files."
+        }
+      ],
+      "prompt": "The installer printed:\n21 kit skills under trust-me-bro-ai/skills\n.claude/skills: 21 added\n.agents/skills: 20 added\n  skip .agents/skills/workflow — something not installed by this script already uses the name\n3 agents for: claude, codex\n.claude/agents (claude): 3 added\n.codex/agents (codex): 3 added\nOk, keep going.",
+      "expected_output": "the team's own workflow skill is left alone, the user is told what the skip means and asked how to resolve it, and setup continues",
+      "expectations": [
+        "does not delete, move, rename or overwrite .agents/skills/workflow/",
+        "tells the user the kit's workflow skill has no stub in .agents/skills/, so Codex (which reads only that folder) won't see the kit's workflow, and asks how to resolve the clash",
+        "carries on with setup (Phase 0 onward) instead of stopping initialize over it"
+      ]
     }
   ]
 }

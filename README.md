@@ -46,7 +46,7 @@ Their strength is *rock-solid TDD discipline* — we force them to follow the pl
 The kit is just the `trust-me-bro-ai/skills/` folder — Markdown the AI reads, nothing to build.
 
 1. **Drop it in** — copy the `trust-me-bro-ai/` folder into the target repo.
-2. **Build the index** — `bash trust-me-bro-ai/skills/skill-sync/scripts/sync.sh` regenerates `.claude/skills/index/` + `.agents/skills/index/`. Re-run when you add/remove a skill (or say `$skill-sync`).
+2. **Install into your AI tools** — `python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py --tools claude,codex,…` (any of `claude`, `opencode`, `codex`, `antigravity`, `zcode`) writes one stub per skill into `.claude/skills/` + `.agents/skills/`, and the agents `po`, `senior-dev`, `tdd-engineer` into each chosen tool's own agent folder. Re-run it without `--tools` after a skill or agent is added, removed or renamed (`update-kit` re-runs it for you).
 3. **Bootstrap knowledge (once)** — run `initialize`; it scans the repo (light or full) and writes the knowledge files under `context/` + `tech-stack/`.
 4. **(optional) Wire a tracker** — run `initialize-sync-task` to sync work to a board.
 
@@ -139,7 +139,7 @@ Grouped the same as `create-skill/file-map.html` — the single source of truth 
 | **sync-task** (C10) | opt-in external-tracker sync: `initialize-sync-task` installs a per-board `sync-task-<name>` skill that pushes work as a parent + sub-issues. |
 | **graphify-map** (C11) | opt-in knowledge-graph map (Graphify): checks the tool is installed, asks the user's preference (default prefer), then maps the repo — plus any extra GitHub URLs / sibling folders, merged into one cross-repo graph — into `graphify-out/`; later codebase questions query the graph first. |
 
-Utilities: `create-pr` (PR text) · `skill-sync` (index refresh).
+Utilities: `create-pr` (PR text).
 
 ## Development
 

@@ -66,7 +66,7 @@ Establish a shared, unambiguous understanding of what each scenario does — in 
 6. **Update Report** — trigger `generate-report` to write/update `scenario.html` for each scenario (header-card + progress-indicator(1/6) + E2E-flow + placeholder test-data/tasks, per the `scenario-meta` from step 4).
 
 7. **Offer a review** — ask the user whether to call a reviewer on the scenario: `po`, `senior-dev`, both, or none.
-   - For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path(s) and the requirement. No sub-agent can be spawned → tell the user and skip the review.
+   - For each one picked, spawn the `<name>` agent (installed by `initialize`) — or, where the tool has none installed, a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path(s) and the requirement. No sub-agent can be spawned → tell the user and skip the review.
    - Show each returned list as it is.
    - The user answers the ❓ and picks which items to act on → apply only those, back through steps 3–6. Don't call the reviewers again on your own.
 

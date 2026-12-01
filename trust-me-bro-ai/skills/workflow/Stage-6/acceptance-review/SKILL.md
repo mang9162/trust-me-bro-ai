@@ -17,7 +17,7 @@ This stage **replaces** the old "agile loop-back on failure": the agent no longe
 
 Ask the user whether to call a reviewer on the finished work before deciding: `po` (the delivered work against the requirement), `senior-dev` (a final code review), both, or none.
 
-- For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path and, for `senior-dev`, this scenario's code changes (the branch's diff against the main branch, plus uncommitted changes). No sub-agent can be spawned → tell the user and skip the review.
+- For each one picked, spawn the `<name>` agent (installed by `initialize`) — or, where the tool has none installed, a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path and, for `senior-dev`, this scenario's code changes (the branch's diff against the main branch, plus uncommitted changes). No sub-agent can be spawned → tell the user and skip the review.
 - Show each returned list as it is.
 - The user answers the ❓ and marks which items are real problems → they join step 4's concerns as already confirmed, and get the Anomaly routing there. Don't call the reviewers again on your own.
 

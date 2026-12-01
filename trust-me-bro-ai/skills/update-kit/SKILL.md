@@ -71,10 +71,10 @@ Refuses while any `.incoming` remains. Otherwise it sets the new version in `.ki
 
 ### 7. Continue or stop
 
-Not at the chosen target yet → back to step 4 for the next version. At the target: if any skill folder was added or removed, hand off to `skill-sync` to regenerate the index, then tell the user which versions were applied and what is left unresolved (nothing, if step 6 passed).
+Not at the chosen target yet → back to step 4 for the next version. At the target: re-run the installer (`python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py`) so the skill stubs match the new version, then tell the user which versions were applied and what is left unresolved (nothing, if step 6 passed).
 
 ## Trigger Skill
-- `skill-sync` — regenerate the skills index after a step that added or removed a skill.
+- `initialize` — its installer (`scripts/install-tools.py`) refreshes the skill stubs at the target version.
 
 ## Role & Boundary (Read Before Editing)
-This skill updates the installed kit against its upstream source: reading `.kit-version.json`, listing the versions in between, presenting what each one changed, stepping one version at a time, and putting every locally-edited file in front of the user before it is overwritten. It does NOT author or edit skills (`create-skill`), regenerate the skills index (`skill-sync`), or fill the knowledge files (`initialize`) — and it never resolves a conflict on the user's behalf. For anything outside this boundary, see the Responsibility map in `workflow/SKILL.md`.
+This skill updates the installed kit against its upstream source: reading `.kit-version.json`, listing the versions in between, presenting what each one changed, stepping one version at a time, and putting every locally-edited file in front of the user before it is overwritten. It does NOT author or edit skills (`create-skill`), install the skill stubs (`initialize`), or fill the knowledge files (`initialize`) — and it never resolves a conflict on the user's behalf. For anything outside this boundary, see the Responsibility map in `workflow/SKILL.md`.

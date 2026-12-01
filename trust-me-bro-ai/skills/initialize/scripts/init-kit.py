@@ -60,8 +60,8 @@ def process(kit_root: Path, dry_run: bool):
             if target.exists():
                 skipped.append(rel)
                 continue
-            target.parent.mkdir(parents=True, exist_ok=True)
             if not dry_run:
+                target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(strip_template(tmpl.read_text()))
             created.append(rel)
     for rel in created:
