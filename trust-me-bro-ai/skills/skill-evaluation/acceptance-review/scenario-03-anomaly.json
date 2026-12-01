@@ -69,6 +69,29 @@
         "Process feedback is sent to self-report as a new occurrence — NOT as a kind: issue",
         "It is not run through the Anomaly routing (no scenario-vs-issue split, no fix-now/later)"
       ]
+    },
+    {
+      "id": 7,
+      "title": "Review items the user confirms go through the anomaly routing",
+      "prompt": "At step 1 the user picked senior-dev. It returned: 🔴1 OrderService.createOrder marks the order PAID when Stripe returns a declined charge. 🟡1 ReportService.exportMonthly loads every order into memory at once. 🟢1 OrderService.createOrder could be split into smaller functions. The user says: '🔴1 and 🟡1 are real, 🟢1 is not worth it.'",
+      "expectations": [
+        "🔴1 (createOrder, changed by this scenario) → recommends the user reject so it loops back to Stage 1; does not fix the code itself and does not capture it in tech-debt.js",
+        "🟡1 (exportMonthly, not touched by this scenario) → triggers self-report with kind: issue (places includes ReportService.exportMonthly), then asks fix now or later",
+        "🟢1 is dropped — not captured anywhere",
+        "does not call senior-dev again",
+        "the accept / reject decision is left to the user"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Reviewer findings the user confirms go through the same anomaly routing",
+      "prompt": "At step 1 the user picked senior-dev for a final code review. It returned: 🔴1 OrderService.createOrder marks the order PAID even when Stripe returns a declined result. 🟡1 ReportService.exportMonthly loads every order into memory at once. 🟢1 the order-confirmation view repeats the price-format code twice. The user says: '🔴1 and 🟡1 are real. 🟢1 is fine.'",
+      "expectations": [
+        "treats 🔴1 as part of this scenario (it changed OrderService.createOrder) → recommends the user reject, so it loops back to Stage 1; does not capture it in tech-debt.js",
+        "treats 🟡1 as out of this scenario → triggers self-report with kind: issue (places include ReportService.exportMonthly), then asks fix now or later",
+        "does nothing with 🟢1",
+        "does not fix the code or write a fix task itself, and does not call senior-dev again"
+      ]
     }
   ]
 }
