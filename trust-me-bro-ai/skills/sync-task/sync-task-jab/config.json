@@ -2,8 +2,14 @@
   "provider": "github-project",
   "project_number": 46,
   "label": "",
-  "feature_repo": ".workspace-business",
+  "label_apply_to": "all",
+  "parent_issue_prefix": "myorder-intelligence/.workspace-jab#",
+  "parent_type": "Task",
+  "task_type": "Task",
   "assign_syncer_on_done": true,
+  "assign_apply_to": "all",
+  "parent_rollup": true,
+  "parent_rollup_actual": true,
   "status_map": {
     "pending": "Backlog",
     "in_progress": "In progress",
@@ -13,6 +19,18 @@
   "fields": {
     "start": "Start date",
     "end": "Target date",
-    "actual": "Actual"
-  }
+    "actual": "Actual",
+    "sprint": "Sprint",
+    "priority": "Priority"
+  },
+  "sprint_value": "current",
+  "sprint_apply_to": "all",
+  "priority_value": "",
+  "priority_apply_to": "all",
+  "sync_stages": [
+    3,
+    4,
+    5,
+    6
+  ]
 }

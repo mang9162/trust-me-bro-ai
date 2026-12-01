@@ -35,7 +35,7 @@ def criteria:
              else "    - `\(.)`" end) | join("\n")) + "\n"
    else "" end)
 + ((.depends_on // []) | if length>0 then "- **depends_on:** " + join(", ") + "\n" else "" end)
-+ ((.pseudocode // []) | if length>0 then "\n**pseudocode**\n```\n" + join("\n") + "\n```\n" else "" end)
++ ((.pseudocode // "") | (if type=="array" then join("\n") else tostring end) | if length>0 then "\n**pseudocode**\n```\n" + . + "\n```\n" else "" end)
 + (if .contract then "\n**contract**\n```\n" + (if (.contract|type)=="string" then .contract else (.contract|tojson) end) + "\n```\n" else "" end)
 + (if .cases then "\n**cases**\n```json\n" + (.cases|tojson) + "\n```\n" else "" end)
 + (if .uses  then "\n**uses**\n```json\n"  + (.uses|tojson)  + "\n```\n" else "" end)
