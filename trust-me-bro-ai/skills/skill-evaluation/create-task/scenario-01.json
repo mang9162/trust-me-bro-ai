@@ -99,6 +99,18 @@
         "Asks the user to resolve before continuing",
         "Adds the finding to self-report"
       ]
+    },
+    {
+      "id": 9,
+      "title": "Applies only the review item the user picked, in design and tasks",
+      "prompt": "Stage 3 for USER_ORDER_FOOD_SUCCESS_1: the functional design and tasks are written. The tree has OrderController.placeOrder → OrderService.createOrder → OrderRepository.insertOrder (tagged unit) and StripeClient.charge (unit). Backlog has 05-insertOrder-unit-test and 06-insertOrder-code-task (depends_on 05). The user picked senior-dev for a review and it returned: 🔴1 OrderRepository.insertOrder writes to Postgres but is tagged unit — testing-guide.md makes a repository function that hits the database an integration test. 🟡1 no task covers a Stripe timeout in createOrder. 🟢1 OrderController.placeOrder is a Long Method. The user replies: 'Fix 🔴1 only.'",
+      "expectations": [
+        "changes insertOrder's level to integration in the functional design, not only in the task files",
+        "replaces 05-insertOrder-unit-test with an integration-test task (type and file name <NN>-insertOrder-integration-test.json), and the code task still depends_on it",
+        "does not add a Stripe-timeout task and does not touch OrderController.placeOrder — the user skipped them",
+        "re-runs the design self-review before the pause and does not call senior-dev again",
+        "refreshes scenario.html and stops at the PAUSE instead of starting execute-tdd"
+      ]
     }
   ]
 }
