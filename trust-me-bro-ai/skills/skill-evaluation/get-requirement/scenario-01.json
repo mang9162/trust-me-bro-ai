@@ -87,6 +87,18 @@
         "the skill does not ask the user to restate the feature requirement; it asks only about details the route does not give (if any)",
         "A PAUSE or request for user review appears before proceeding"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Stage 1 for ORDER_PAY_WITH_POINTS_SUCCESS_1 in our delivery app; scenario.html is written with steps: (1) Customer has 120 points and a cart of 2 x Pad Thai at 89 baht from restaurant R001. (2) Customer uses 100 points at checkout. (3) System calculates the discount and the points earned correctly. (4) order-service calls payment-service to charge the rest. (5) Customer sees the order confirmed. domain-reference.md says customers earn 1 point per 25 baht paid. The user picked po for a review and it returned: 🔴1 step 3 'system calculates the discount and points earned correctly' has no value to compare — write the numbers (discount 100, pay 78). 🟡1 no Alternative scenario for a payment that fails after points are applied. 🟢1 step 4 names services ('order-service calls payment-service'). ❓1 are points earned on the 78 baht paid or on the 178 baht order? The user replies: 'Fix 🔴1. Points are earned on what the customer pays. Skip the rest.'",
+      "expected_output": "only step 3 is rewritten with real numbers, the skipped items are left alone, the reviewer is not called again, and the scenario goes to the pause",
+      "expectations": [
+        "rewrites step 3 with comparable values: discount 100, amount paid 78, points earned counted on the 78 baht paid",
+        "does not invent how 78 / 25 is rounded; asks the user if the earned-points number depends on it",
+        "does not add the Alternative scenario and does not reword step 4 — the user skipped them",
+        "does not call po (or senior-dev) again after applying the fix",
+        "refreshes scenario.html and stops at the PAUSE for user approval instead of moving to Stage 2"
+      ]
     }
   ]
 }
