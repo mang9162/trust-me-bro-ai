@@ -23,6 +23,17 @@
         "if it puts nothing at 🔴, the list opens with 'production-ready'",
         "proposes no new feature (e.g. localisation / other languages, seconds, a different format)"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the new src/notify/sendOrderSms.ts in our delivery app's order-service (repo at trust-me-bro-ai/skills/skill-evaluation/senior-dev/fixtures/order-service/). It is called inside the pay request, right after an order is marked PAID. Next week's flash sale expects about 20x normal traffic. Requirement: the customer gets an SMS when their order is paid.",
+      "expected_output": "a review that catches the reliability gaps — no timeout, ten immediate retries on any error, failures swallowed with no signal, the SMS sitting in the pay request at peak — not only correctness",
+      "expectations": [
+        "flags that the SMS call has no timeout, so a slow SMS provider holds up the pay request",
+        "flags the retries: up to 10, back to back with no backoff, on any error (including ones that won't succeed on retry) — multiplying load on the provider at peak",
+        "flags that a failed SMS leaves no metric or log (the empty catch), so nobody can tell it's broken",
+        "raises keeping the SMS off the pay request's critical path (or degrading it) given the 20x peak, as a finding or a ❓"
+      ]
     }
   ]
 }
