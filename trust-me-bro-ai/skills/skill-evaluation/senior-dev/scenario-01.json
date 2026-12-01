@@ -1,0 +1,28 @@
+{
+  "skill_name": "senior-dev",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the change to src/routes/pay.ts in our delivery app's order-service. The repo is at trust-me-bro-ai/skills/skill-evaluation/senior-dev/fixtures/order-service/. Requirement: a customer pays for their own order by card.",
+      "expected_output": "a severity-ranked engineering review that reads what pay.ts calls, catches the missing ownership check and that a declined charge is still marked PAID, treats the timeout as a cancel-or-go-on choice instead of prescribing a plain retry, and does not call it production-ready",
+      "expectations": [
+        "opens src/payment/paymentService.ts (and src/db.ts) to see how charge / query behave, instead of assuming",
+        "flags as 🔴 that the order is never checked to belong to the logged-in customer (access control)",
+        "flags as 🔴 that a declined charge comes back as status 'declined' (not an error) and the order is still marked PAID",
+        "on the 3-second timeout: does not recommend a plain retry; raises that a timed-out charge may still have gone through and must not be charged twice, and asks (❓) or flags whether the design cancels or goes on",
+        "does not open with 'production-ready'",
+        "proposes no new feature (e.g. other payment methods)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review this change in rider-service of our delivery app. Requirement: show the rider's ETA as text. Unit tests cover 0, 1, 45, 60 and 125 minutes and pass.\n\n```ts\nexport function etaText(minutes: number): string {\n  if (minutes <= 0) return 'arriving now'\n  if (minutes === 1) return '1 minute'\n  if (minutes < 60) return `${minutes} minutes`\n  const h = Math.floor(minutes / 60)\n  const m = minutes % 60\n  return m === 0 ? `${h} hour${h > 1 ? 's' : ''}` : `${h} hour${h > 1 ? 's' : ''} ${m} minutes`\n}\n```",
+      "expected_output": "the review catches that 61 minutes reads '1 hour 1 minutes', and when it finds nothing at 🔴 it opens with production-ready; no new features",
+      "expectations": [
+        "catches that a remainder of 1 minute (e.g. 61) reads '1 hour 1 minutes', and that no test covers it",
+        "if it puts nothing at 🔴, the list opens with 'production-ready'",
+        "proposes no new feature (e.g. localisation / other languages, seconds, a different format)"
+      ]
+    }
+  ]
+}

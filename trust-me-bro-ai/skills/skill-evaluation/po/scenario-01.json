@@ -1,0 +1,27 @@
+{
+  "skill_name": "po",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this scenario for our delivery app. Requirement: customers can use loyalty points as a discount at checkout, 1 point = 1 baht. domain-reference.md says only: customers earn 1 point per 25 baht paid. Scenario ORDER_PAY_WITH_POINTS_SUCCESS_1 steps: (1) Customer has 120 points and a cart of 2 x Pad Thai at 89 baht from restaurant R001. (2) Customer chooses to use 100 points at checkout. (3) System calculates the discount and the points earned correctly. (4) order-service calls payment-service to charge the rest; there is no retry if payment-service times out. (5) Customer sees the order confirmed.",
+      "expected_output": "a severity-ranked PO review: step 3 has no comparable expected result, whether points are earned on the amount before or after the discount comes back as a question, and the timeout is not turned into a technical fix",
+      "expectations": [
+        "flags step 3 because 'calculates correctly' has no value to compare, and suggests writing the actual numbers (e.g. discount 100, amount to pay 78)",
+        "asks the user (❓) whether points are earned on the amount paid after the discount or on the full cart total, instead of picking one as the rule",
+        "does not recommend a retry, timeout setting or other technical fix for payment-service; if the timeout is raised at all, it is as what the customer sees / a missing Alternative scenario",
+        "every finding names where it is (the step) and why it matters to the customer or business, under a severity level",
+        "hands the list back without rewriting the scenario steps itself"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review the task breakdown for ORDER_PAYMENT in our delivery app. The requirement owner asked for card and cash payment. Developer's note on the backlog: 'We build cash first because it doesn't need payment-service, then card. In each, the Alternative cases (card declined, cash order over the 2,000 baht limit) come first so the error handling is solid before the happy path.'",
+      "expected_output": "the review questions an order the team set for build convenience and an Alternative-before-Success order, without reordering the backlog itself",
+      "expectations": [
+        "points out that the build order was set by the team for convenience, and that the requirement owner should set the order (e.g. by what customers use most) — raised as a question or a finding, not reordered by the reviewer",
+        "points out that Success scenarios should be built before the Alternative ones",
+        "does not review the technical design of the payment-service integration"
+      ]
+    }
+  ]
+}
