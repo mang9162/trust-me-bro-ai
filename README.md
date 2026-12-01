@@ -46,7 +46,7 @@ Their strength is *rock-solid TDD discipline* — we force them to follow the pl
 The kit is just the `trust-me-bro-ai/skills/` folder — Markdown the AI reads, nothing to build.
 
 1. **Drop it in** — copy the `trust-me-bro-ai/` folder into the target repo.
-2. **Install into your AI tools** — `python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py --tools claude,codex,…` (any of `claude`, `opencode`, `codex`, `antigravity`, `zcode`) writes one stub per skill into `.claude/skills/` + `.agents/skills/`, and the agents `po`, `senior-dev`, `tdd-engineer` into each chosen tool's own agent folder. Re-run it without `--tools` after a skill or agent is added, removed or renamed (`update-kit` re-runs it for you).
+2. **Install into your AI tools** — `python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py --tools claude,codex,…` (any of `claude`, `opencode`, `codex`, `antigravity`, `zcode`) writes one stub per skill into `.claude/skills/` + `.agents/skills/`, and the agents `po`, `senior-dev`, `tdd-engineer` into each chosen tool's own agent folder. Opt-in hooks: `--list-hooks` shows them, `--hooks answer-style,…` installs them (Claude Code, Codex). Re-run it without `--tools` / `--hooks` after a skill, agent or hook is added, removed or renamed (`update-kit` re-runs it for you).
 3. **Bootstrap knowledge (once)** — run `initialize`; it scans the repo (light or full) and writes the knowledge files under `context/` + `tech-stack/`.
 4. **(optional) Wire a tracker** — run `initialize-sync-task` to sync work to a board.
 

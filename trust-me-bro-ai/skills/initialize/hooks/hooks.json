@@ -1,0 +1,8 @@
+[
+  {
+    "name": "answer-style",
+    "description": "On every message, remind the AI to answer short and plain: conclusion first, the team's own terms, background before technical detail, full detail only when asked.",
+    "event": "UserPromptSubmit",
+    "prints": "answer-style.md"
+  }
+]
