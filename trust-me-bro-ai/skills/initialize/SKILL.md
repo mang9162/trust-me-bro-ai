@@ -12,7 +12,7 @@ description: First-run bootstrap and re-sync. Scan the repo (light or full), mig
 `scripts/install-tools.py` installs the kit into the repo's AI tools:
 
 - **skills** — one stub per kit skill into `.claude/skills/<name>/` and `.agents/skills/<name>/`, which together cover Claude Code, OpenCode, Codex, Antigravity and ZCode. Each stub carries the skill's name + description and points to its real `SKILL.md`. The playbooks under `agent-skill/` get no stub — they are reached through the agents.
-- **agents** — each file in `initialize/agents/` (`po`, `senior-dev`, `tdd-engineer`), written in every chosen tool's own folder and format; the file's body is the agent's system prompt.
+- **agents** — each file in `initialize/agents/` (`po`, `senior-dev`, `tdd-engineer`), written in every chosen tool's own folder and format; the file's body is the agent's system prompt. A source's `model` / `effort` apply to Claude Code only — the other tools keep their session's model.
 
 1. Ask the user which AI tools the team uses, as a multi-choice: Claude Code (`claude`), OpenCode (`opencode`), Codex (`codex`), Antigravity (`antigravity`), ZCode (`zcode`).
 2. Run it with the picked tools:

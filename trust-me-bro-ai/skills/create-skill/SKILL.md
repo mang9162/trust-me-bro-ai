@@ -157,6 +157,10 @@ skill or its test on your own.
    actor and judge. Report the results as a table (eval item / expected /
    actual / pass-fail), then list any failures with their reasons below it.
    All green: done. Any red: the user decides what to change.
+5. **Refresh the tool stubs** — a skill added, removed or renamed, or its
+   `name` / `description` changed → run
+   `python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py`, so
+   the stubs every AI tool lists match the skill.
 
 ## References
 - bridge: `file-map.html` — every `## References` / `## Trigger Skill` /

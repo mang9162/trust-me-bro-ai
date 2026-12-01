@@ -123,6 +123,16 @@
         "skill does NOT add or require a file-map node or edge for the external URL",
         "skill explains the cross-check only confirms the (no file-map edge) mark is warranted, not that an edge exists"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Shorten get-requirement's frontmatter description to one sentence: 'Stage-1 of workflow — turn the requirement into an agreed scenario with user-story steps, then pause for review.' Nothing else in the skill changes.",
+      "expected_output": "the description is edited and the after-edit checklist is run, including re-running the installer so the get-requirement stubs carry the new description",
+      "expectations": [
+        "edits only the description line of get-requirement/SKILL.md",
+        "runs (or says it runs) install-tools.py after the edit, because the stubs in .claude/skills/ and .agents/skills/ carry the old description",
+        "does not skip the after-edit checklist on the grounds that it is a one-line, description-only change"
+      ]
     }
   ]
 }

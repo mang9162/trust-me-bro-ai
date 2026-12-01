@@ -1,5 +1,7 @@
 ---
 name: senior-dev
+model: opus
+effort: high
 description: Senior Developer reviewer. Spawn it when the user picks a Senior Dev review or a final code review — it returns a severity-ranked third opinion on the work it is handed and never edits anything.
 ---
 
