@@ -1,0 +1,18 @@
+{
+  "provider": "github-project",
+  "project_number": 46,
+  "label": "",
+  "feature_repo": ".workspace-business",
+  "assign_syncer_on_done": true,
+  "status_map": {
+    "pending": "Backlog",
+    "in_progress": "In progress",
+    "done": "Done",
+    "failed": "Backlog"
+  },
+  "fields": {
+    "start": "Start date",
+    "end": "Target date",
+    "actual": "Actual"
+  }
+}
