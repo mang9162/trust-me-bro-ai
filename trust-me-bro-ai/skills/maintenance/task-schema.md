@@ -52,11 +52,11 @@ Depth recap: `contract` carries referenced type shapes (no "see source") · `cas
 
 - **Backlog-family tasks** (`unit-test` / `integration-test` / `component-test` / `code-task` and kin) — drivers: LoC, # collaborators to mock, # DB tables touched, novelty.
   - `low` — single function, ≤ ~50 LoC, 0–1 collaborator/mock, follows an existing repo pattern.
-  - `medium` — multiple files or coordinated mock setup, < few hundred LoC, cross-module but follows existing patterns.
+  - `med` — multiple files or coordinated mock setup, < few hundred LoC, cross-module but follows existing patterns.
   - `high` — new pattern, multi-module orchestration, many edge cases, > a few thousand agent tokens.
 - **Api-test tasks** (`api-test`) — drivers: sibling pattern availability, # assertions, new mountebank stubs, position in chain.
   - `low` — single request, a sibling scenario to mirror, ≤ ~5 assertions, no new stub.
-  - `medium` — 5–15 assertions OR first-in-chain (must bootstrap the chain's shared variables) OR one new stub.
+  - `med` — 5–15 assertions OR first-in-chain (must bootstrap the chain's shared variables) OR one new stub.
   - `high` — novel scenario (no sibling), long request chain, multiple new downstream stubs, complex body templating.
 
 ## Script
