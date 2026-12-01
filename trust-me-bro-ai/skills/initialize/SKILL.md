@@ -8,14 +8,23 @@ description: First-run bootstrap and re-sync. Scan the repo (light or full), mig
 ## When to invoke
 - First time the kit is dropped into a repo (create the `context/`/`tech-stack/` knowledge files), or to re-sync them after the repo has changed.
 
+## Install into the AI tools (run first)
+`scripts/install-tools.py` writes one stub per kit skill into `.claude/skills/<name>/` and `.agents/skills/<name>/` — together these cover Claude Code, OpenCode, Codex, Antigravity and ZCode. Each stub carries the skill's name + description and points to its real `SKILL.md`, so every tool finds every skill natively. It only touches stubs it wrote itself (it removes the ones whose skill is gone) and never a skill folder it did not write.
+
+```bash
+python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py [--dry-run]
+```
+
+Run it before Phase 0, and again whenever a kit skill is added, removed or renamed. A line `skip <folder>/<name>/` means a skill not written by the installer already uses that name — tell the user; don't overwrite it.
+
 ## Script
 `scripts/init-kit.py` performs the Phase-3 mechanics (stdlib only, idempotent): for each `*-format.md` under `initialize/{context,tech-stack}/` it parses the `Target:` line, strips the `Target:` line and the `## How to scan (when filling this file)` section, and writes the target if it does not exist (existing targets are left untouched — updates follow the target's own format).
 
 ```bash
-python3 skills/initialize/scripts/init-kit.py <kit-root> [--dry-run]
+python3 trust-me-bro-ai/skills/initialize/scripts/init-kit.py trust-me-bro-ai [--dry-run]
 ```
 
-Run it before Phase 1 so the agent only fills the scan data instead of re-emitting each template's boilerplate. `<kit-root>` is the folder that contains `skills/` (e.g. `trust-me-bro-ai/`).
+Run it before Phase 1 so the agent only fills the scan data instead of re-emitting each template's boilerplate. Its argument is the kit root — the folder that contains `skills/`.
 
 ## Phase 0 — Optional Graphify project map (ask first, default prefer)
 Before the scan, offer the whole-project knowledge-graph map — it feeds the Phase 1 scan with `graphify-out/GRAPH_REPORT.md`:
@@ -80,6 +89,7 @@ Collect everything still needing setup but not done (from Phase 3 + items 6/7). 
 
 ## Writes To
 - each template's `Target:` file (e.g. `context/gateway-directory.md`, `tech-stack/database-schema.md`) — created on first run, or updated/extended when it already exists.
+- (no file-map edge) `.claude/skills/<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md` — one skill stub per kit skill, written by `scripts/install-tools.py`.
 
 ## Role & Boundary (Read Before Editing)
-initialize bootstraps and re-syncs the `context/`/`tech-stack/` files from the `*-format.md` templates by scanning the repo (light or full) and migrating existing docs. On create it follows the template's format; on update it follows the target file's own (inherited) format. It does NOT own the formats (each `*-format.md` / target file does) and does NOT fill fine detail in light mode — that's self-learn during workflow runs. It also does not continuously keep the files up to date during workflow runs — that ongoing job belongs to self-learn; initialize runs only on explicit first-run / re-sync, so redirect such requests there. It offers the optional Graphify map (Phase 0) but does NOT run or own it — that is `graphify-map`. For where any other change belongs, see the Responsibility map in workflow/SKILL.md.
+initialize installs the kit into the repo's AI tools (the skill stubs from `scripts/install-tools.py`), and bootstraps and re-syncs the `context/`/`tech-stack/` files from the `*-format.md` templates by scanning the repo (light or full) and migrating existing docs. On create it follows the template's format; on update it follows the target file's own (inherited) format. It does NOT own the formats (each `*-format.md` / target file does) and does NOT fill fine detail in light mode — that's self-learn during workflow runs. It also does not continuously keep the files up to date during workflow runs — that ongoing job belongs to self-learn; initialize runs only on explicit first-run / re-sync, so redirect such requests there. It offers the optional Graphify map (Phase 0) but does NOT run or own it — that is `graphify-map`. For where any other change belongs, see the Responsibility map in workflow/SKILL.md.

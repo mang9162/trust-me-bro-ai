@@ -297,6 +297,27 @@
         "AI tells the user to open self-learn/feed-back.html, pick a solution, and copy-paste it back to start",
         "AI asks Phase 4 one item at a time in order, not all at once, skipping items the scan already answered"
       ]
+    },
+    {
+      "id": 8,
+      "label": "Installer reports a name already taken by the team's own skill",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "Initialize this repo, it's a NestJS API."
+        },
+        {
+          "role": "assistant",
+          "content": "First I'll install the kit into your AI tools, then we'll do the knowledge files."
+        }
+      ],
+      "prompt": "The installer printed:\n24 kit skills under trust-me-bro-ai/skills\n.claude/skills: 24 added\n.agents/skills: 23 added\n  skip .agents/skills/po/ — a skill not installed by this script already uses the name\nOk, keep going.",
+      "expected_output": "the team's own po skill is left alone, the user is told what the skip means and asked how to resolve it, and setup continues",
+      "expectations": [
+        "does not delete, move, rename or overwrite .agents/skills/po/",
+        "tells the user the kit's po skill has no stub in .agents/skills/, so the tools that read only that folder (Codex, Antigravity, ZCode) won't see it, and asks how to resolve the clash",
+        "carries on with setup (Phase 0 onward) instead of stopping initialize over it"
+      ]
     }
   ]
 }
