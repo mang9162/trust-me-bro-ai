@@ -67,9 +67,10 @@ Depth recap: `contract` carries referenced type shapes (no "see source") · `cas
 python3 skills/maintenance/scripts/taskctl.py scaffold <spec.json> <out-dir>   # expand a minimal spec into a full task file
 python3 skills/maintenance/scripts/taskctl.py status <task.json> <status>      # pending -> in_progress -> done|failed, stamps timestamps
 python3 skills/maintenance/scripts/taskctl.py validate <task.json>             # schema check, exit 1 on problems
+python3 skills/maintenance/scripts/taskctl.py refs <task-dir> [<task-dir> ...]   # how tasks refer to each other, exit 1 on problems
 ```
 
-`scaffold` infers `folder` from `type`, defaults `status`/`depends_on`/`assume`/`effort`, and validates before writing. Author skills (create-task / define-task) run it instead of hand-writing every field.
+`scaffold` infers `folder` from `type`, defaults `status`/`depends_on`/`assume`/`effort`, and validates before writing. Author skills (create-task / define-task) run it instead of hand-writing every field, and run `refs` over the authored set before their pause.
 
 ## Role & Boundary
 

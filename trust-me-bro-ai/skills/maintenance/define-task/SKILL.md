@@ -78,17 +78,32 @@ Before closing the entry, run this checklist over the agreed fix + the functions
 - **Alternate outcomes have a path** — miss / empty / error outcomes have a branch, not a silent gap.
 - **Test level fits** — each impacted function's level matches what it does, exactly one per function (re-affirms step 5).
 
+Then check how the tasks refer to each other:
+
+```bash
+python3 trust-me-bro-ai/skills/maintenance/scripts/taskctl.py refs work/Issue/<NN>-<slug>/Backlog
+```
+
+Every problem it lists is a flag. Under *references to other tasks* it puts each mention of another task next to that task's title and targets — a referenced task that doesn't do what is said is a flag too. Surface the flags; don't fix them unasked.
+
 ### 8. Close the entry
 
 Skip this step for an `upgrade-lib` handoff; it has no `tech-debt.js` / `log.js` entry.
 Move the entry out of `tech-debt.js` and append it to `log.js` with `status: done` and `issueFolder` — the folder it became (`work/Issue/<NN>-<slug>/`), which is how `feed-back.html` shows a closed issue. This skill does both writes directly.
 
 
-### 9. ⏸ PAUSE
+### 9. Offer a review
 
-Tell the user the issue is staged — point to `issue.md` + the `Backlog/` task list and any design self-review flags. Do not run anything. The user reviews; on approval continue to step 10.
+Ask the user whether to call a reviewer on the staged fix: `po`, `senior-dev`, both, or none.
+- For each one picked, spawn the `<name>` agent (installed by `initialize`) — or, where the tool has none installed, a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md` — handing it `issue.md`, the `Backlog/` folder and the `taskctl.py refs` output from step 7. No sub-agent can be spawned → tell the user and skip the review.
+- Show each returned list as it is.
+- The user answers the ❓ and picks which items to act on → apply only those, back through steps 5–7. Don't call the reviewers again on your own.
 
-### 10. Sync to the external tracker
+### 10. ⏸ PAUSE
+
+Tell the user the issue is staged — point to `issue.md` + the `Backlog/` task list and any design self-review flags. Do not run anything. The user reviews; on approval continue to step 11.
+
+### 11. Sync to the external tracker
 
 On approval, find the `sync-task-*` skills in `skills/sync-task/`. None → skip. Otherwise select the one for this issue, record it in `issue.md` as a trailing `<!-- syncTarget: <name> -->` marker (a comment, invisible when rendered — `execute-issue` reads it to hit the same board), then open it for a **full topic** sync: the parent issue + one sub-issue per task on that board (`execute-issue` then keeps each card updated per task). Either way, the folder is now ready for the user to hand to `execute-issue`.
 
@@ -102,17 +117,19 @@ On approval, find the `sync-task-*` skills in `skills/sync-task/`. None → skip
 
 ## Trigger Skill
 
-- sync-task — a full topic sync of the staged issue + tasks to the selected board via its `sync-task-*` skill (step 10), when one exists in `skills/sync-task/`.
+- po — review the staged fix from the product side, when the user picks it at step 9.
+- senior-dev — review the staged fix from the engineering side, when the user picks it at step 9.
+- sync-task — a full topic sync of the staged issue + tasks to the selected board via its `sync-task-*` skill (step 11), when one exists in `skills/sync-task/`.
 
 ## Writes To
 
-- `work/Issue/<NN>-<slug>/` — `issue.md` (+ a trailing `<!-- syncTarget: <name> -->` marker at step 10 when a sync board is selected) + the `Backlog/` TDD task files (the staged fix).
+- `work/Issue/<NN>-<slug>/` — `issue.md` (+ a trailing `<!-- syncTarget: <name> -->` marker at step 11 when a sync board is selected) + the `Backlog/` TDD task files (the staged fix).
 - `self-learn/tech-debt.js` — the defined entry is removed (step 8); an `upgrade-lib` handoff skips this write.
 - `self-learn/log.js` — the closed entry is appended with `status: done` + `issueFolder` (step 8); an `upgrade-lib` handoff skips this write.
 
 ## Role & Boundary (Read Before Editing)
 
-This skill owns turning one `kind: issue` entry in `tech-debt.js` into a staged, agreed fix: the joint fix decision, the `work/Issue/<NN>-<slug>/` layout (`issue.md` + `Backlog/` task files — this layout is defined here only, nowhere else), and closing the entry into `log.js`. It also owns materializing an approved `upgrade-lib` handoff into that layout without changing the plan.
+This skill owns turning one `kind: issue` entry in `tech-debt.js` into a staged, agreed fix: the joint fix decision, the `work/Issue/<NN>-<slug>/` layout (`issue.md` + `Backlog/` task files — this layout is defined here only, nowhere else), and closing the entry into `log.js`. Before the pause it checks how the tasks refer to each other (`taskctl.py refs`) and may offer a review — it spawns the reviewers the user picks and applies only the items the user chooses; the review itself belongs to `po` / `senior-dev`. It also owns materializing an approved `upgrade-lib` handoff into that layout without changing the plan.
 
 It does NOT:
 

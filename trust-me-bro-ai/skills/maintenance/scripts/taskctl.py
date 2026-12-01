@@ -21,6 +21,20 @@ Subcommands:
       Deadlock detector: every pending task's depends_on must exist and be done. Exit 1
       listing {task, dep, why} otherwise (execute-tdd would DEADLOCK).
 
+  refs <task-dir> [<task-dir> ...]
+      Reference check over a set of authored tasks (one issue's Backlog/, or a scenario's
+      01-Setup/ 02-Backlog/ 03-Api-test/ in that order). Problems — exit 1 when any:
+        DEPENDS_MISSING / DEPENDS_ORDER / DEPENDS_EMPTY   depends_on not a task here, not
+                                                          earlier than its task, or empty
+        MENTION_MISSING      text says "task NN" but this folder has no task NN
+        MENTION_SLUG_MOVED   text names "NN-slug" but that slug now has another number
+        TARGET_DOUBLE_CREATE / TARGET_MODIFY_MISSING / TARGET_MODIFY_EARLY
+                             two tasks create one file; modify a file nothing creates and
+                             that isn't on disk; modify before the task that creates it
+        SYNC_DUP             two tasks share a sync.id
+      Then it prints every reference to another task next to that task's title + targets,
+      for a reader to judge whether the referenced task really does what is said.
+
 The schema itself stays the source of truth in task-schema.md; this script only enforces
 it mechanically so authoring/close-out stop re-emitting boilerplate and stop shipping
 malformed tasks.
@@ -192,11 +206,120 @@ def cmd_validate(task_path):
     print(f"{task_path}: ok")
 
 
+REF_FIELDS = ("purpose", "assume", "contract", "notes", "acceptance", "title")
+REF_RE = re.compile(r"(?:task|ใบ)\s*(\d{1,2})\b|\b(\d{2})-[a-z][a-z0-9-]*\b", re.IGNORECASE)
+
+
+def repo_root(start):
+    for d in [start, *start.parents]:
+        if (d / ".git").exists():
+            return d
+    return Path.cwd()
+
+
+def cmd_refs(dirs):
+    tasks = []
+    for fi, d in enumerate(dirs):
+        for f in sorted(Path(d).glob("*.json")):
+            try:
+                t = json.loads(f.read_text())
+            except (json.JSONDecodeError, OSError):
+                continue
+            if not isinstance(t, dict) or "id" not in t or not f.name[:2].isdigit():
+                continue
+            t["_file"], t["_dir"], t["_key"] = f"{Path(d).name}/{f.name}", fi, (fi, int(f.name[:2]))
+            tasks.append(t)
+    by_id = {t["id"]: t for t in tasks}
+    by_nn = {t["_key"]: t for t in tasks}
+    first = min((t["_key"] for t in tasks), default=None)
+    problems, mentions = [], []
+
+    def add(t, kind, msg):
+        problems.append((t["_file"], kind, msg))
+
+    for t in tasks:
+        for dep in t.get("depends_on", []) or []:
+            d = by_id.get(dep)
+            if not d:
+                add(t, "DEPENDS_MISSING", f'depends_on "{dep}" is not a task here')
+            elif d["_key"] >= t["_key"]:
+                add(t, "DEPENDS_ORDER", f'depends_on "{dep}" does not come before this task')
+        if t["_key"] != first and not t.get("depends_on"):
+            add(t, "DEPENDS_EMPTY", "no depends_on")
+
+    for t in tasks:
+        chunks = [(f, v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))
+                  for f in REF_FIELDS if (v := t.get(f))]
+        chunks += [(f"pseudocode[{i}]", str(x)) for i, x in enumerate(t.get("pseudocode") or [])]
+        chunks += [(f"targets[{i}].at", str(x.get("at", ""))) for i, x in enumerate(t.get("targets") or [])
+                   if isinstance(x, dict)]
+        for field, text in chunks:
+            for m in REF_RE.finditer(text):
+                if m.group(2):  # "NN-slug" form
+                    ref = m.group(0).lower()
+                    if any(x["id"].lower().startswith(ref) for x in tasks):
+                        continue
+                    slug = ref[3:]
+                    moved = next((x for x in tasks if x["id"].lower()[3:].startswith(slug)), None)
+                    if moved:
+                        add(t, "MENTION_SLUG_MOVED", f'{field}: names "{ref}" but that task is now "{moved["id"]}"')
+                    continue  # no task with that slug: not a task reference (e.g. a folder name)
+                key = (t["_dir"], int(m.group(1)))
+                ctx = " ".join(text[max(0, m.start() - 60):m.end() + 90].split())
+                target = by_nn.get(key)
+                if not target:
+                    add(t, "MENTION_MISSING", f'{field}: says "task {m.group(1)}" but there is no task {m.group(1)} — …{ctx}…')
+                elif target is not t:
+                    files = ", ".join(f'{g.get("mode")}:{g.get("path")}' for g in target.get("targets") or []
+                                      if isinstance(g, dict))
+                    mentions.append((t["_file"], field, target["_file"], ctx, target.get("title", ""), files))
+
+    root = repo_root(Path(dirs[0]).resolve())
+    created = {}
+    for t in tasks:
+        for g in t.get("targets") or []:
+            if isinstance(g, dict) and g.get("mode") == "create":
+                if g.get("path") in created:
+                    add(t, "TARGET_DOUBLE_CREATE", f'create "{g["path"]}" — also created by {created[g["path"]]["_file"]}')
+                else:
+                    created[g.get("path")] = t
+    for t in tasks:
+        if t.get("status") == "done":  # its files already changed on disk; pre-state can't be compared
+            continue
+        for g in t.get("targets") or []:
+            if not isinstance(g, dict) or g.get("mode") != "modify":
+                continue
+            maker = created.get(g.get("path"))
+            if not maker and not (root / str(g.get("path"))).exists():
+                add(t, "TARGET_MODIFY_MISSING", f'modify "{g["path"]}" — not on disk and no task creates it')
+            elif maker and maker["_key"] > t["_key"]:
+                add(t, "TARGET_MODIFY_EARLY", f'modify "{g["path"]}" — created later by {maker["_file"]}')
+
+    seen = {}
+    for t in tasks:
+        sid = (t.get("sync") or {}).get("id") if isinstance(t.get("sync"), dict) else None
+        if sid is not None:
+            if sid in seen:
+                add(t, "SYNC_DUP", f"sync.id {sid} — same as {seen[sid]}")
+            else:
+                seen[sid] = t["_file"]
+
+    print(f"checked {len(tasks)} task(s) in {', '.join(str(d) for d in dirs)}")
+    print(f"\nproblems: {len(problems)}")
+    for f, kind, msg in problems:
+        print(f"  [{kind}] {f}\n      {msg}")
+    print(f"\nreferences to other tasks — check each one does what is said: {len(mentions)}")
+    for src, field, dst, ctx, title, files in mentions:
+        print(f"\n  {src} [{field}] -> {dst}\n      says    : …{ctx}…\n      {dst} : {title}\n      touches : {files or '(no targets)'}")
+    if problems:
+        sys.exit(1)
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2 or any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         raise SystemExit(0 if len(sys.argv) > 1 else 1)
-    if sys.argv[1] not in {"scaffold", "status", "validate", "deps"}:
+    if sys.argv[1] not in {"scaffold", "status", "validate", "deps", "refs"}:
         print(__doc__)
         sys.exit(1)
     op, rest = sys.argv[1], sys.argv[2:]
@@ -210,6 +333,8 @@ if __name__ == "__main__":
         cmd_validate(rest[0])
     elif op == "deps" and len(rest) == 1:
         cmd_deps(rest[0])
+    elif op == "refs" and rest:
+        cmd_refs(rest)
     else:
         print(__doc__)
         sys.exit(1)

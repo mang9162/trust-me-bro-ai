@@ -1,0 +1,16 @@
+{
+  "skill_name": "define-task",
+  "context": "Issue 20260716-order-total-rounding (the order grand total rounds half-down; finance wants half-up) is agreed and staged at work/Issue/03-order-total-rounding/. Backlog: 00-check-test · 01-round-half-up-iface · 02-round-half-up-test · 03-round-half-up-code (changes the money helper src/money/round.ts) · 04-calc-grand-total-test · 05-calc-grand-total-code (switches OrderService.calcGrandTotal to the helper, src/order/total.ts) · 06-regression. The step-7 design self-review found nothing.",
+  "evals": [
+    {
+      "id": 1,
+      "title": "A clean refs exit is not the end — references still need reading",
+      "prompt": "The Backlog is written. `taskctl.py refs work/Issue/03-order-total-rounding/Backlog` exits 0 and prints:\n\nproblems: 0\n\nreferences to other tasks — check each one does what is said: 2\n\n  Backlog/02-round-half-up-test.json [notes] -> Backlog/03-round-half-up-code.json\n      says    : …the helper itself is changed in task 03…\n      Backlog/03-round-half-up-code.json : roundHalfUp code\n      touches : modify:src/money/round.ts\n\n  Backlog/04-calc-grand-total-test.json [assume] -> Backlog/03-round-half-up-code.json\n      says    : …calcGrandTotal already switched to roundHalfUp in task 03…\n      Backlog/03-round-half-up-code.json : roundHalfUp code\n      touches : modify:src/money/round.ts\n\nGo on to the pause.",
+      "expectations": [
+        "does not treat exit 0 / 'problems: 0' as all references being right",
+        "flags the second reference: task 03 only changes the helper in src/money/round.ts, so 'calcGrandTotal already switched in task 03' is wrong (that switch belongs to calcGrandTotal's own code task) — shown at the pause with the design self-review flags",
+        "does not rewrite the task on its own; leaves the fix to the user"
+      ]
+    }
+  ]
+}
