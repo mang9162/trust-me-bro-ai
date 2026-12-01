@@ -135,7 +135,7 @@ Grouped the same as `create-skill/file-map.html` — the single source of truth 
 | **self-learn** (C6) | the notebook: `self-report` writes entries — `problem` (kit gap), `candidate` (promote a pattern into code standards), `issue` (app-code fix); `self-improve` applies fixes; reviewed in `feed-back.html`. |
 | **Work output** (C7) | one folder per scenario/issue under `work/` — `scenario.html` / `issue.md` + test data + task queues. Committed and shared. |
 | **maintenance** (C8) | the issue-fix pipeline: `define-task` stages TDD tasks from a logged issue, `execute-issue` runs them. |
-| **agent-skill** (C9) | engineer playbooks `execute-tdd` dispatches (e.g. `default-tdd`). |
+| **agent-skill** (C9) | engineer playbooks `execute-tdd` dispatches (e.g. `default-tdd`), and the reviewers `po` / `senior-dev` that Stage 1, 3 and 6 offer to spawn for a third opinion. |
 | **sync-task** (C10) | opt-in external-tracker sync: `initialize-sync-task` installs a per-board `sync-task-<name>` skill that pushes work as a parent + sub-issues. |
 | **graphify-map** (C11) | opt-in knowledge-graph map (Graphify): checks the tool is installed, asks the user's preference (default prefer), then maps the repo — plus any extra GitHub URLs / sibling folders, merged into one cross-repo graph — into `graphify-out/`; later codebase questions query the graph first. |
 

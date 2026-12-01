@@ -41,7 +41,7 @@ Establish a shared, unambiguous understanding of what each scenario does — in 
      "acceptanceHistory": []
    }
    ```
-   `accepted` / `acceptanceHistory` are written back later by `acceptance-review` (Stage 6) — create them here with these defaults. `syncTarget` (which sync board this scenario uses) is written at step 8 when a `sync-task-*` skill exists.
+   `accepted` / `acceptanceHistory` are written back later by `acceptance-review` (Stage 6) — create them here with these defaults. `syncTarget` (which sync board this scenario uses) is written at step 9 when a `sync-task-*` skill exists.
 
    b. **Header card** — scenario name, category badge, description.
 
@@ -65,9 +65,14 @@ Establish a shared, unambiguous understanding of what each scenario does — in 
 
 6. **Update Report** — trigger `generate-report` to write/update `scenario.html` for each scenario (header-card + progress-indicator(1/6) + E2E-flow + placeholder test-data/tasks, per the `scenario-meta` from step 4).
 
-7. ⏸ **PAUSE** — present each `scenario.html` path and ask the user to review, and list the self-learn items recorded this round (headlines + tier). Do NOT move to Stage 2 until approved.
+7. **Offer a review** — ask the user whether to call a reviewer on the scenario: `po`, `senior-dev`, both, or none.
+   - For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path(s) and the requirement. No sub-agent can be spawned → tell the user and skip the review.
+   - Show each returned list as it is.
+   - The user answers the ❓ and picks which items to act on → apply only those, back through steps 3–6. Don't call the reviewers again on your own.
 
-8. **Sync to the external tracker** — on approval, find the `sync-task-*` skills in `skills/sync-task/`. None → skip. Otherwise select the one for this scenario, record it in `scenario-meta` as `"syncTarget": "<name>"` (later stages read it), and open it for a **parent-only** sync (`--parent`) — the scenario's parent issue on that board (no tasks yet).
+8. ⏸ **PAUSE** — present each `scenario.html` path and ask the user to review, and list the self-learn items recorded this round (headlines + tier). Do NOT move to Stage 2 until approved.
+
+9. **Sync to the external tracker** — on approval, find the `sync-task-*` skills in `skills/sync-task/`. None → skip. Otherwise select the one for this scenario, record it in `scenario-meta` as `"syncTarget": "<name>"` (later stages read it), and open it for a **parent-only** sync (`--parent`) — the scenario's parent issue on that board (no tasks yet).
 
 ## Example steps (correct style)
 
@@ -102,7 +107,9 @@ If you find yourself naming one of these, it belongs in Stage 3 (create-task) or
 ## Trigger Skill
 - generate-report — write/update `scenario.html` (header-card + progress-indicator(1/6) + E2E-flow + placeholder test-data/tasks), per step 6.
 - self-report — when something self-learn-worthy is noticed while gathering the requirement, per step 5.
-- sync-task — a parent-only sync of the scenario to the selected board (step 8), when a `sync-task-*` skill exists.
+- po — review the scenario from the product side, when the user picks it at step 7.
+- senior-dev — review the scenario from the engineering side, when the user picks it at step 7.
+- sync-task — a parent-only sync of the scenario to the selected board (step 9), when a `sync-task-*` skill exists.
 
 ## Role & Boundary (Read Before Editing)
 
@@ -111,10 +118,13 @@ requirement — or one scenario picked from the feature swimlane — into a clea
 agreed E2E narrative (`steps`) plus the scenario's name/description — including
 surfacing ambiguities back to the user when the requirement is unclear. Drawing
 the swimlane and cutting the scenario list belong to the `e2e-swimlane` plug-in.
+Before the pause it may offer a review: it spawns the reviewers the user picks and
+applies only the items the user chooses — the review itself belongs to `po` /
+`senior-dev`.
 
 It does not extend into test-data design (create-test-data), functional/task
 design (create-task), TDD implementation (execute-tdd), verification
-(api-test), or the external-sync mechanics (`sync-task` — step 8 only selects the
+(api-test), or the external-sync mechanics (`sync-task` — step 9 only selects the
 target and triggers a parent-only sync) — for anything outside this boundary, see the Responsibility map in
 workflow/SKILL.md.
 

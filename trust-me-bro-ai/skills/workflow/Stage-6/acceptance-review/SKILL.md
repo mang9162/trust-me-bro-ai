@@ -13,9 +13,13 @@ This stage **replaces** the old "agile loop-back on failure": the agent no longe
 
 ## Procedure
 
-### 1. Self-review against DoD — *not active yet*
+### 1. Offer a review
 
-*Placeholder — a planned AI self-review against a Definition of Done.* The intent: before summarizing, the agent vets the scenario against a DoD checklist and surfaces gaps first. The DoD content is not defined yet — skip this step for now and go straight to Summarize.
+Ask the user whether to call a reviewer on the finished work before deciding: `po` (the delivered work against the requirement), `senior-dev` (a final code review), both, or none.
+
+- For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path and, for `senior-dev`, this scenario's code changes (the branch's diff against the main branch, plus uncommitted changes). No sub-agent can be spawned → tell the user and skip the review.
+- Show each returned list as it is.
+- The user answers the ❓ and marks which items are real problems → they join step 4's concerns as already confirmed, and get the Anomaly routing there. Don't call the reviewers again on your own.
 
 ### 2. Summarize
 
@@ -76,11 +80,13 @@ After the decision is recorded, read `scenario-meta.syncTarget`. Unset → skip.
 - generate-report — owns `scenario.html`; triggered to render the Summarize view and to write the acceptance state (accepted flag + Acceptance History round) on both accept and reject. This stage never writes `scenario.html` itself.
 - self-report — an out-of-scenario anomaly (steps 4–5) is handed over as a `kind: issue` entry, and any closing process feedback (step 6) as a new `occurrence`.
 - define-task — on a **fix-now**, out-of-scenario anomaly (steps 4–5), triggered on that issue entry's `id` to co-design and stage the fix; skipped when the user parks it for later, or when the anomaly belongs to this scenario (that loops back through workflow instead).
+- po — review the delivered work against the requirement, when the user picks it at step 1.
+- senior-dev — a final code review of this scenario's changes, when the user picks it at step 1.
 - sync-task — a parent-only sync to `scenario-meta.syncTarget`'s board (step 8), reflecting the final accepted state + history, when set.
 
 ## Role & Boundary (Read Before Editing)
 
-This skill owns Stage 6: the acceptance gate. It Summarizes the finished scenario, PAUSEs for the user, and routes on the user's decision — **the user accepts or rejects, the agent never decides on its own** (this replaces the old agile loop-back-on-failure). It surfaces anomalies (ones it detects and ones the user raises) and, for each the user confirms, applies the Anomaly routing: a defect in *this* scenario is recommended back through workflow's reject loop-back, while anything else is captured via `self-report` as a `kind: issue` (optionally handed to `define-task` to fix now). It always runs a retrospective, then resolves the decision — accept (the scenario is done) or reject (records the round and hands feedback back to Stage 1 for an additive loop-back).
+This skill owns Stage 6: the acceptance gate. It Summarizes the finished scenario, PAUSEs for the user, and routes on the user's decision — **the user accepts or rejects, the agent never decides on its own** (this replaces the old agile loop-back-on-failure). It surfaces anomalies (ones it detects and ones the user raises) and, for each the user confirms, applies the Anomaly routing: a defect in *this* scenario is recommended back through workflow's reject loop-back, while anything else is captured via `self-report` as a `kind: issue` (optionally handed to `define-task` to fix now). Before summarizing it may offer a review: it spawns the reviewers the user picks, and the items the user confirms go through the same Anomaly routing — the review itself belongs to `po` / `senior-dev`. It always runs a retrospective, then resolves the decision — accept (the scenario is done) or reject (records the round and hands feedback back to Stage 1 for an additive loop-back).
 
 It does NOT:
 

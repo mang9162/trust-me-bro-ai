@@ -75,10 +75,16 @@ Before the pause, run this checklist over the authored functional design (call t
 - **Endpoints + inputs cover the flow** — every E2E request maps to an inbound line and carries the inputs its contract needs (re-affirms the step 2 gateway-directory cross-check).
 - **Test level fits** — each node's level matches what it does, exactly one per node (re-affirms step 1).
 
-### 10. ⏸ PAUSE
-Tell the user the updated `scenario.html` is ready (tasks + functional design rendered by generate-report in step 8) and to review it there — don't print a task summary. Also list the self-learn items recorded this round (headlines + tier) and any design self-review flags. Do not start execute-tdd until approved.
+### 10. Offer a review
+Ask the user whether to call a reviewer on the functional design and tasks: `po`, `senior-dev`, both, or none.
+- For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path (its steps, functional design and tasks) and the `02-Task/` folder. No sub-agent can be spawned → tell the user and skip the review.
+- Show each returned list as it is.
+- The user answers the ❓ and picks which items to act on → apply only those, back through steps 1–9. Don't call the reviewers again on your own.
 
-### 11. Sync to the external tracker
+### 11. ⏸ PAUSE
+Tell the user the updated `scenario.html` is ready (tasks + functional design rendered by generate-report in step 8) and to review it there. In chat, give a short summary of what is in it: how many tasks in Setup / Backlog / Api-test, and each functional node with its test level — the full detail stays in `scenario.html`. Also list the self-learn items recorded this round (headlines + tier) and any design self-review flags. Do not start execute-tdd until approved.
+
+### 12. Sync to the external tracker
 On approval, read `scenario-meta.syncTarget` (selected at Stage 1). Unset → skip. Set → open `sync-task-<syncTarget>` and do a **full topic** sync — parent issue + one sub-issue per task on that board (`execute-tdd` then updates each card per task).
 
 ## References
@@ -97,11 +103,13 @@ On approval, read `scenario-meta.syncTarget` (selected at Stage 1). Unset → sk
 ## Trigger Skill
 - generate-report — refresh `scenario.html` after the task list is staged (step 8).
 - self-report — when something needed to author a task isn't available (missing contract / endpoint / error_code, or a conflict); silent, aggregated in step 7.
-- sync-task — on approval, a full topic sync to `scenario-meta.syncTarget`'s board (step 11), when set.
+- po — review the design and tasks from the product side, when the user picks it at step 10.
+- senior-dev — review the design and tasks from the engineering side, when the user picks it at step 10.
+- sync-task — on approval, a full topic sync to `scenario-meta.syncTarget`'s board (step 12), when set.
 
 ## Writes To
 - `02-Task/01-Setup/` + `02-Backlog/` — Setup + Backlog task files (one per function).
 - `02-Task/03-Api-test/` — api-test task files (one per request).
 
 ## Role & Boundary (Read Before Editing)
-This skill owns Stage 3: the **functional design** (function call tree, authored into `scenario.html`) and breaking the agreed scenario into **atomic, self-sufficient tasks** — grouped into Setup / Backlog / Api-test, ordered with dependencies and TDD test→code pairing, each carrying enough to be done standalone. Everything derives from `scenario.html`; gaps go to `self-report`. It authors api-test tasks (the endpoints are known from gateway-directory) but does NOT run them (that is `api-test`), does NOT execute Setup/Backlog tasks (`execute-tdd`), does NOT stage test data / seeds / stubs (`create-test-data` — it references their shapes), and does NOT define the scenario.html card markup (`generate-report`), and does NOT own external-sync mechanics (`sync-task` — this skill only triggers a full sync on approval, step 11). For anything outside this boundary, see the Responsibility map in `workflow/SKILL.md`.
+This skill owns Stage 3: the **functional design** (function call tree, authored into `scenario.html`) and breaking the agreed scenario into **atomic, self-sufficient tasks** — grouped into Setup / Backlog / Api-test, ordered with dependencies and TDD test→code pairing, each carrying enough to be done standalone. Everything derives from `scenario.html`; gaps go to `self-report`. It authors api-test tasks (the endpoints are known from gateway-directory) but does NOT run them (that is `api-test`), does NOT execute Setup/Backlog tasks (`execute-tdd`), does NOT stage test data / seeds / stubs (`create-test-data` — it references their shapes), and does NOT define the scenario.html card markup (`generate-report`), and does NOT own external-sync mechanics (`sync-task` — this skill only triggers a full sync on approval, step 12). Before the pause it may offer a review: it spawns the reviewers the user picks and applies only the items the user chooses — the review itself belongs to `po` / `senior-dev`. For anything outside this boundary, see the Responsibility map in `workflow/SKILL.md`.
