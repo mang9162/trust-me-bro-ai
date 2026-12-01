@@ -77,7 +77,7 @@ Before the pause, run this checklist over the authored functional design (call t
 
 ### 10. Offer a review
 Ask the user whether to call a reviewer on the functional design and tasks: `po`, `senior-dev`, both, or none.
-- For each one picked, spawn a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path (its steps, functional design and tasks) and the `02-Task/` folder. No sub-agent can be spawned → tell the user and skip the review.
+- For each one picked, spawn the `<name>` agent (installed by `initialize`) — or, where the tool has none installed, a sub-agent with a fresh context that follows `agent-skill/<name>/SKILL.md`, handing it the `scenario.html` path (its steps, functional design and tasks) and the `02-Task/` folder. No sub-agent can be spawned → tell the user and skip the review.
 - Show each returned list as it is.
 - The user answers the ❓ and picks which items to act on → apply only those, back through steps 1–9. Don't call the reviewers again on your own.
 

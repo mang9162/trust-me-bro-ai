@@ -9,13 +9,19 @@ description: First-run bootstrap and re-sync. Scan the repo (light or full), mig
 - First time the kit is dropped into a repo (create the `context/`/`tech-stack/` knowledge files), or to re-sync them after the repo has changed.
 
 ## Install into the AI tools (run first)
-`scripts/install-tools.py` writes one stub per kit skill into `.claude/skills/<name>/` and `.agents/skills/<name>/` — together these cover Claude Code, OpenCode, Codex, Antigravity and ZCode. Each stub carries the skill's name + description and points to its real `SKILL.md`, so every tool finds every skill natively. It only touches stubs it wrote itself (it removes the ones whose skill is gone) and never a skill folder it did not write.
+`scripts/install-tools.py` installs the kit into the repo's AI tools:
 
-```bash
-python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py [--dry-run]
-```
+- **skills** — one stub per kit skill into `.claude/skills/<name>/` and `.agents/skills/<name>/`, which together cover Claude Code, OpenCode, Codex, Antigravity and ZCode. Each stub carries the skill's name + description and points to its real `SKILL.md`. The playbooks under `agent-skill/` get no stub — they are reached through the agents.
+- **agents** — each file in `initialize/agents/` (`po`, `senior-dev`, `tdd-engineer`), written in every chosen tool's own folder and format; the file's body is the agent's system prompt.
 
-Run it before Phase 0, and again whenever a kit skill is added, removed or renamed. A line `skip <folder>/<name>/` means a skill not written by the installer already uses that name — tell the user; don't overwrite it.
+1. Ask the user which AI tools the team uses, as a multi-choice: Claude Code (`claude`), OpenCode (`opencode`), Codex (`codex`), Antigravity (`antigravity`), ZCode (`zcode`).
+2. Run it with the picked tools:
+
+   ```bash
+   python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py --tools claude,zcode [--dry-run]
+   ```
+
+Run it before Phase 0. Re-run it without `--tools` whenever a kit skill or agent is added, removed or renamed — it refreshes the tools already installed. It only touches files it wrote itself; a line `skip <folder>/<name>` means something not written by the installer already uses that name — tell the user; don't overwrite it.
 
 ## Script
 `scripts/init-kit.py` performs the Phase-3 mechanics (stdlib only, idempotent): for each `*-format.md` under `initialize/{context,tech-stack}/` it parses the `Target:` line, strips the `Target:` line and the `## How to scan (when filling this file)` section, and writes the target if it does not exist (existing targets are left untouched — updates follow the target's own format).
@@ -90,6 +96,7 @@ Collect everything still needing setup but not done (from Phase 3 + items 6/7). 
 ## Writes To
 - each template's `Target:` file (e.g. `context/gateway-directory.md`, `tech-stack/database-schema.md`) — created on first run, or updated/extended when it already exists.
 - (no file-map edge) `.claude/skills/<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md` — one skill stub per kit skill, written by `scripts/install-tools.py`.
+- (no file-map edge) each chosen tool's agent folder (`.claude/agents/`, `.opencode/agents/`, `.codex/agents/`, `.agents/agents/`, `.zcode/agents/`) — one file per agent in `initialize/agents/`, written by `scripts/install-tools.py`.
 
 ## Role & Boundary (Read Before Editing)
-initialize installs the kit into the repo's AI tools (the skill stubs from `scripts/install-tools.py`), and bootstraps and re-syncs the `context/`/`tech-stack/` files from the `*-format.md` templates by scanning the repo (light or full) and migrating existing docs. On create it follows the template's format; on update it follows the target file's own (inherited) format. It does NOT own the formats (each `*-format.md` / target file does) and does NOT fill fine detail in light mode — that's self-learn during workflow runs. It also does not continuously keep the files up to date during workflow runs — that ongoing job belongs to self-learn; initialize runs only on explicit first-run / re-sync, so redirect such requests there. It offers the optional Graphify map (Phase 0) but does NOT run or own it — that is `graphify-map`. For where any other change belongs, see the Responsibility map in workflow/SKILL.md.
+initialize installs the kit into the repo's AI tools (the skill stubs and agents from `scripts/install-tools.py`), and bootstraps and re-syncs the `context/`/`tech-stack/` files from the `*-format.md` templates by scanning the repo (light or full) and migrating existing docs. On create it follows the template's format; on update it follows the target file's own (inherited) format. It does NOT own the formats (each `*-format.md` / target file does) and does NOT fill fine detail in light mode — that's self-learn during workflow runs. It also does not continuously keep the files up to date during workflow runs — that ongoing job belongs to self-learn; initialize runs only on explicit first-run / re-sync, so redirect such requests there. It offers the optional Graphify map (Phase 0) but does NOT run or own it — that is `graphify-map`. For where any other change belongs, see the Responsibility map in workflow/SKILL.md.
