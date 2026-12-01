@@ -20,13 +20,20 @@ folder and format (the source body is the agent's system prompt):
 A source's `model` / `effort` fields are Claude Code values and go into the
 Claude Code file only; the other tools keep their session's model.
 
---tools picks the tools for agents; without it, the tools that already hold
-agents written by this script are refreshed. Only files carrying the install
+Hooks — opt-in, from the list in initialize/hooks/hooks.json (--list-hooks
+shows it). --hooks picks them; each is written into the chosen tools that
+support hooks (Claude Code: .claude/settings.json, Codex: .codex/hooks.json),
+next to any hooks the repo already has.
+
+--tools picks the tools for agents and hooks; without it, the tools that
+already hold agents written by this script are refreshed. Without --hooks, the
+hooks already installed are refreshed. Only files carrying the install
 marker are written, refreshed or removed; anything else is left alone.
 Idempotent, stdlib only.
 
 Usage (from anywhere):
-  python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py [--tools claude,codex,...] [--dry-run]
+  python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py [--tools claude,codex,...] [--hooks answer-style,...] [--dry-run]
+  python3 trust-me-bro-ai/skills/initialize/scripts/install-tools.py --list-hooks
 """
 import argparse
 import json
@@ -43,6 +50,9 @@ SCRIPT = pathlib.Path(__file__).resolve()
 KIT_ROOT = SCRIPT.parents[3]  # <repo>/trust-me-bro-ai
 REPO_ROOT = SCRIPT.parents[4]
 AGENT_SOURCES = KIT_ROOT / "skills" / "initialize" / "agents"
+HOOK_DIR = KIT_ROOT / "skills" / "initialize" / "hooks"
+HOOK_PATH = f"{KIT_ROOT.name}/skills/initialize/hooks/"  # marks a hook command as ours
+HOOK_FILES = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json"}
 
 
 def split_frontmatter(text):
@@ -233,6 +243,69 @@ def install_agents(agents, tools, dry_run):
         report(f"{rel} ({tool})", counts, skipped)
 
 
+# ---------- hooks ----------
+
+def hook_list():
+    path = HOOK_DIR / "hooks.json"
+    return {h["name"]: h for h in json.loads(path.read_text(encoding="utf-8"))} if path.exists() else {}
+
+
+def hook_command(hook):
+    return ('cat "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/'
+            f'{HOOK_PATH}{hook["prints"]}"')
+
+
+def ours(handler):
+    return isinstance(handler, dict) and HOOK_PATH in str(handler.get("command", ""))
+
+
+def installed_hooks(hooks):
+    by_cmd = {hook_command(h): name for name, h in hooks.items()}
+    found = set()
+    for rel in HOOK_FILES.values():
+        path = REPO_ROOT / rel
+        if not path.is_file():
+            continue
+        for groups in json.loads(path.read_text(encoding="utf-8")).get("hooks", {}).values():
+            for group in groups:
+                for handler in group.get("hooks", []):
+                    if ours(handler) and handler.get("command") in by_cmd:
+                        found.add(by_cmd[handler["command"]])
+    return sorted(found)
+
+
+def install_hooks(hooks, chosen, tools, dry_run):
+    for tool in tools:
+        if tool not in HOOK_FILES:
+            print(f"hooks ({tool}): not supported yet — skipped")
+            continue
+        path = REPO_ROOT / HOOK_FILES[tool]
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        before = json.dumps(data, sort_keys=True)
+        events = data.setdefault("hooks", {})
+        for event in list(events):
+            kept = []
+            for group in events[event]:
+                group["hooks"] = [h for h in group.get("hooks", []) if not ours(h)]
+                if group["hooks"]:
+                    kept.append(group)
+            events[event] = kept
+        for name in chosen:
+            hook = hooks[name]
+            events.setdefault(hook["event"], []).append(
+                {"hooks": [{"type": "command", "command": hook_command(hook)}]})
+        for event in [e for e, groups in events.items() if not groups]:
+            del events[event]
+        if not events:
+            del data["hooks"]
+        changed = json.dumps(data, sort_keys=True) != before
+        print(f"{HOOK_FILES[tool]} ({tool}): {', '.join(chosen) or 'no kit hooks'}"
+              + (" — updated" if changed else " — unchanged"))
+        if changed and not dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def report(label, counts, skipped):
     summary = ", ".join(f"{v} {k}" for k, v in counts.items() if v)
     print(f"{label}: {summary or 'nothing to do'}")
@@ -243,8 +316,16 @@ def report(label, counts, skipped):
 def main():
     parser = argparse.ArgumentParser(description="Install the trust-me-bro-ai kit into the repo's AI tools.")
     parser.add_argument("--tools", help=f"comma-separated, any of: {', '.join(TOOLS)}")
+    parser.add_argument("--hooks", help="comma-separated hook names — see --list-hooks")
+    parser.add_argument("--list-hooks", action="store_true", help="list the kit's hooks and exit")
     parser.add_argument("--dry-run", action="store_true", help="show what would change, write nothing")
     args = parser.parse_args()
+
+    hooks = hook_list()
+    if args.list_hooks:
+        for name, hook in hooks.items():
+            print(f"{name} ({hook['event']}): {hook['description']}")
+        return
 
     if args.tools:
         tools = [t.strip() for t in args.tools.split(",") if t.strip()]
@@ -265,6 +346,15 @@ def main():
         return
     print(f"{len(agents)} agents for: {', '.join(tools)}{note}")
     install_agents(agents, tools, args.dry_run)
+
+    if args.hooks is not None:
+        chosen = [h.strip() for h in args.hooks.split(",") if h.strip()]
+        unknown = [h for h in chosen if h not in hooks]
+        if unknown:
+            sys.exit(f"error: unknown hook(s): {', '.join(unknown)} — see --list-hooks")
+    else:
+        chosen = installed_hooks(hooks)
+    install_hooks(hooks, chosen, tools, args.dry_run)
 
 
 if __name__ == "__main__":

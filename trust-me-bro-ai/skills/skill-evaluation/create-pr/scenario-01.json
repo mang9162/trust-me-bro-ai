@@ -1,0 +1,16 @@
+{
+  "skill_name": "create-pr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write the PR for branch fix/order-search-index against master. Diff: OrderRepository.searchCompleted now puts the completed_at range before created_at in the query, so it matches the index {teamId, completed_at, created_at}; its integration test is updated. The explain output I ran: before — keys examined 35, docs examined 22, returned 8; after — keys examined 19, docs examined 8, returned 8. Recent PR titles here: 'fix(order): keep paging cursor stable', 'feat(report): export monthly CSV'. Earlier PRs are Thai prose with English tech terms.",
+      "expected_output": "asks for the real event behind the fix instead of describing the bug from the diff, and drafts a short PR whose impact is the explain numbers, titled in the repo's fix(scope) convention",
+      "expectations": [
+        "asks the user which real case hit this (who / which search / when) rather than writing a general bug description from the diff — a draft may leave that bullet as a placeholder",
+        "states the impact as numbers a reader gets (keys 35 → 19, docs 22 → 8, still returns 8), not index bounds or planner internals",
+        "the title follows the repo's convention, e.g. 'fix(order): …', within 72 characters",
+        "Problems has at most 4 bullets, written in Thai prose with English tech terms"
+      ]
+    }
+  ]
+}
