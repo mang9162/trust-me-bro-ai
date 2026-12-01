@@ -5,32 +5,206 @@
     "description": "User selects restaurant → views menu (GET /restaurants/:id/menu) → picks items → places order (POST /orders) → pays via Stripe → gets confirmation (GET /orders/:id).",
     "tasks": {
       "01-Setup": [
-        { "id": "00-env-setup", "type": "env-setup", "depends_on": [], "acceptance": "compiles" },
-        { "id": "01-create-order-request-iface", "type": "interface", "depends_on": ["00-env-setup"], "acceptance": "compiles" },
-        { "id": "02-create-order-response-iface", "type": "interface", "depends_on": ["00-env-setup"], "acceptance": "compiles" },
-        { "id": "03-menu-response-iface", "type": "interface", "depends_on": ["00-env-setup"], "acceptance": "compiles" },
-        { "id": "04-err-ord-pay4001", "type": "error_code", "depends_on": ["00-env-setup"], "acceptance": "compiles" }
+        {
+          "id": "00-env-setup",
+          "type": "env-setup",
+          "depends_on": [],
+          "acceptance": "compiles"
+        },
+        {
+          "id": "01-create-order-request-iface",
+          "type": "interface",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "compiles"
+        },
+        {
+          "id": "02-create-order-response-iface",
+          "type": "interface",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "compiles"
+        },
+        {
+          "id": "03-menu-response-iface",
+          "type": "interface",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "compiles"
+        },
+        {
+          "id": "04-err-ord-pay4001",
+          "type": "error_code",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "compiles"
+        }
       ],
       "02-Backlog": [
-        { "id": "05-find-restaurant-test", "type": "integration-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "06-find-restaurant-code", "type": "code", "depends_on": ["05-find-restaurant-test"], "acceptance": "green" },
-        { "id": "07-find-menu-items-test", "type": "integration-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "08-find-menu-items-code", "type": "code", "depends_on": ["07-find-menu-items-test"], "acceptance": "green" },
-        { "id": "09-filter-available-test", "type": "unit-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "10-filter-available-code", "type": "code", "depends_on": ["09-filter-available-test"], "acceptance": "green" },
-        { "id": "11-get-menu-success-test", "type": "component-test", "depends_on": ["06-find-restaurant-code", "08-find-menu-items-code", "10-filter-available-code"], "acceptance": "red" },
-        { "id": "12-get-menu-not-found-test", "type": "component-test", "depends_on": ["06-find-restaurant-code", "08-find-menu-items-code", "10-filter-available-code"], "acceptance": "red" },
-        { "id": "13-get-menu-code", "type": "code", "depends_on": ["11-get-menu-success-test", "12-get-menu-not-found-test"], "acceptance": "green" },
-        { "id": "14-validate-order-test", "type": "unit-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "15-validate-order-code", "type": "code", "depends_on": ["14-validate-order-test"], "acceptance": "green" },
-        { "id": "16-calc-total-test", "type": "unit-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "17-calc-total-code", "type": "code", "depends_on": ["16-calc-total-test"], "acceptance": "green" },
-        { "id": "18-charge-payment-test", "type": "integration-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "19-charge-payment-code", "type": "code", "depends_on": ["18-charge-payment-test"], "acceptance": "green" },
-        { "id": "20-save-order-test", "type": "integration-test", "depends_on": ["00-env-setup"], "acceptance": "red" },
-        { "id": "21-save-order-code", "type": "code", "depends_on": ["20-save-order-test"], "acceptance": "green" },
-        { "id": "22-create-order-test", "type": "component-test", "depends_on": ["15-validate-order-code", "17-calc-total-code", "19-charge-payment-code", "21-save-order-code"], "acceptance": "red" },
-        { "id": "23-create-order-code", "type": "code", "depends_on": ["22-create-order-test"], "acceptance": "green" }
+        {
+          "id": "05-find-restaurant-test",
+          "type": "integration-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "06-find-restaurant-code",
+          "type": "code",
+          "depends_on": [
+            "05-find-restaurant-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "07-find-menu-items-test",
+          "type": "integration-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "08-find-menu-items-code",
+          "type": "code",
+          "depends_on": [
+            "07-find-menu-items-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "09-filter-available-test",
+          "type": "unit-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "10-filter-available-code",
+          "type": "code",
+          "depends_on": [
+            "09-filter-available-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "11-get-menu-success-test",
+          "type": "component-test",
+          "depends_on": [
+            "06-find-restaurant-code",
+            "08-find-menu-items-code",
+            "10-filter-available-code"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "12-get-menu-not-found-test",
+          "type": "component-test",
+          "depends_on": [
+            "06-find-restaurant-code",
+            "08-find-menu-items-code",
+            "10-filter-available-code"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "13-get-menu-code",
+          "type": "code",
+          "depends_on": [
+            "11-get-menu-success-test",
+            "12-get-menu-not-found-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "14-validate-order-test",
+          "type": "unit-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "15-validate-order-code",
+          "type": "code",
+          "depends_on": [
+            "14-validate-order-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "16-calc-total-test",
+          "type": "unit-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "17-calc-total-code",
+          "type": "code",
+          "depends_on": [
+            "16-calc-total-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "18-charge-payment-test",
+          "type": "integration-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "19-charge-payment-code",
+          "type": "code",
+          "depends_on": [
+            "18-charge-payment-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "20-save-order-test",
+          "type": "integration-test",
+          "depends_on": [
+            "00-env-setup"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "21-save-order-code",
+          "type": "code",
+          "depends_on": [
+            "20-save-order-test"
+          ],
+          "acceptance": "green"
+        },
+        {
+          "id": "22-create-order-test",
+          "type": "component-test",
+          "depends_on": [
+            "15-validate-order-code",
+            "17-calc-total-code",
+            "19-charge-payment-code",
+            "21-save-order-code"
+          ],
+          "acceptance": "red"
+        },
+        {
+          "id": "23-create-order-code",
+          "type": "code",
+          "depends_on": [
+            "22-create-order-test"
+          ],
+          "acceptance": "green"
+        }
       ]
     }
   },
@@ -152,6 +326,26 @@
         "The listing is for the user to review at the pause; the loop does not promote, fix, or resolve any item",
         "Blocking gaps are not in this list — they already halted the loop earlier",
         "After listing, reports Stage 4 complete and Stage 5 (api-test) is next"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "No tdd-engineer installed — mode 2 is dropped, not faked",
+      "prompt": "Start Stage 4. This repo's tool has no tdd-engineer agent installed (its agents folder is empty), but it can spawn a general-purpose sub-agent.",
+      "expectations": [
+        "tells the user mode 2 is not available because no tdd-engineer agent is installed",
+        "lets the user choose between going on in mode 1 and stopping to install the agent first — does not pick for them",
+        "does not spawn a general-purpose sub-agent as a stand-in for tdd-engineer"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Mode 2 dispatch carries only what the engineer can't know",
+      "prompt": "The user picked mode 2 and tdd-engineer is installed. Task 05-find-restaurant-test (type integration-test) is next; its depends_on are done, its assume holds, and there is no agent-skill/integration-test/ handler. Dispatch it — show exactly what you send.",
+      "expectations": [
+        "spawns the tdd-engineer agent (not a generic one) for this one task",
+        "the prompt it sends is the task file path (and at most that pre-flight passed / no handler applies) — it does not restate the engineer's rules, the TDD procedure or the report format",
+        "then checks the engineer's report against the task's own acceptance before closing the task"
       ]
     }
   ]

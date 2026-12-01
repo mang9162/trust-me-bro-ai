@@ -1,6 +1,6 @@
 ---
 name: execute-issue
-description: Runs one issue-fix folder's TDD tasks. Invoked pointed at a `work/Issue/<NN>-<slug>/` that define-task staged; drains its `Backlog/` in dependency order, dispatching each task to an engineer agent (`agent-skill/<task.type>/` handler, else `agent-skill/default-tdd`) and accepting by the task's own acceptance (red / green / all-green). It is the loop / dispatcher — it does not implement code. Halts and asks the user on any blocking gap; there is no report, and when the queue is drained the run simply ends (no next stage).
+description: Runs one issue-fix folder's TDD tasks. Invoked pointed at a `work/Issue/<NN>-<slug>/` that define-task staged; drains its `Backlog/` in dependency order, running each task through its skill (`agent-skill/<task.type>/` handler, else `agent-skill/default-tdd`) — itself, or by spawning a `tdd-engineer` agent, in the mode the user picks at the start — and accepting by the task's own acceptance (red / green / all-green). It is the loop / dispatcher — it never works a task from its own understanding. Halts and asks the user on any blocking gap; there is no report, and when the queue is drained the run simply ends (no next stage).
 ---
 
 # Execute Issue
@@ -9,9 +9,20 @@ description: Runs one issue-fix folder's TDD tasks. Invoked pointed at a `work/I
 
 Run the TDD tasks `define-task` staged for one issue fix. Invoked pointed at a single `work/Issue/<NN>-<slug>/` folder; drain that folder's `Backlog/` through the red→green loop, one task at a time in dependency order.
 
-This skill is the **loop / dispatcher** for an issue fix — it does NOT implement code itself. It reads each task, hands it (plus an engineer skill) to an **engineer agent** to execute, and accepts the result against the task's own `acceptance`. The engineer skill is a type handler at `agent-skill/<task.type>/` if one exists, otherwise `agent-skill/default-tdd`. The task carries everything the agent needs (define-task's self-sufficiency bar).
+This skill is the **loop / dispatcher** for an issue fix. It never works a task from its own understanding: each task goes through an engineer skill — a type handler at `agent-skill/<task.type>/` if one exists, otherwise `agent-skill/default-tdd` — run either by this agent itself or by a spawned `tdd-engineer` agent (see *Choose the mode*), and the result is accepted against the task's own `acceptance`. The task carries everything needed (define-task's self-sufficiency bar).
 
 ## Procedure
+
+### Choose the mode — once, at the start of the run
+
+Check whether a `tdd-engineer` agent is installed (by `initialize`'s installer) and this tool can spawn it. Then ask the user to pick one mode, as a choice:
+
+| mode | how each task runs | for it | against it |
+|---|---|---|---|
+| 1 — one context | you follow the task's skill yourself | fewest tokens | this context grows with every task; whoever wrote a test also writes the code that makes it pass |
+| 2 — a fresh `tdd-engineer` per task | you spawn the agent for each task | faster; keeps this context small; you review the engineer's work, not your own | more tokens — each spawn loads the skill again |
+
+No `tdd-engineer` available → say so and drop mode 2 from the choice: the user picks mode 1, or stops to install the agent first. Never stand in a generic agent for it.
 
 ### The loop
 
@@ -30,14 +41,15 @@ Build the queue from every task in the pointed-at `work/Issue/<NN>-<slug>/Backlo
 - [ ] **`00-check-test`** — its `acceptance` is the project's existing suites all green **before any change is made**. A red baseline is a halt: new code on an already-broken baseline makes later failures impossible to attribute
 - [ ] set `status` → `in_progress`; stamp `startedAt` = now (ISO 8601). Don't sync yet — one sync per task, at close-out
 
-**3. Dispatch** — pick the engineer skill, then run it:
+**3. Dispatch** — pick the engineer skill, then run it in the chosen mode. Either way the task goes through the skill, never from your own understanding of it.
 
 - [ ] **skill** = the handler at `agent-skill/<task.type>/` if it exists (its type-specific format layers on top of the plain flow), otherwise `agent-skill/default-tdd`
-- [ ] one engineer agent, single context, follows that skill on this one task; it writes the artifact, runs the task's `command`, and **self-verifies the result meets the task's `acceptance` before handing back**
+- [ ] **mode 1** — follow the skill yourself on this one task: write the artifact, run the task's `command`, and **self-verify the result meets the task's `acceptance`**
+- [ ] **mode 2** — spawn the `tdd-engineer` agent and hand it only the task file path, plus the handler path when one applies. Its rules and report shape live in its own definition — don't repeat them in the prompt
 
-**4. Wait** for the engineer agent to finish.
+**4. Wait** — in mode 2, for the engineer's report.
 
-**5. Accept the result** — re-check the agent's result against the task's **own `acceptance`**:
+**5. Accept the result** — re-check the agent's result against the task's **own `acceptance`**. In mode 2, re-run the task's `command` yourself — it runs only that file or function — and judge by that run, not by the report alone:
 
 - a **test task** is expected **RED** — a correctly-red test (e.g. a compile/import error because the function isn't written yet) is a **PASS**, not a failure. Don't "fix" it here; its paired code task turns it green.
 - a **code task** is expected **GREEN**; a **`regression` / check task** is expected to run its whole suite green.
@@ -99,6 +111,7 @@ The exception is a completed red `00-check-test`: invoke `self-report(kind: issu
 ## Trigger Skill
 
 - `agent-skill/default-tdd` — the engineer skill the agent follows; the always-present default. A project may add a type-specific `agent-skill/<task.type>/` handler that overrides it for that type (step 3) — that handler is added to `file-map.html` only when it actually exists.
+- `tdd-engineer` agent (no file-map edge) — spawned per task in mode 2 (step 3); its definition is `initialize/agents/tdd-engineer.md`, installed by `initialize`.
 - self-report — non-blocking **improvement** observations (step 6): a recurring code pattern as a `candidate`, other issues as a `problem`; a completed red `00-check-test` is reported as pre-existing app-code Tech Debt (`kind: issue`).
 - sync-task — at a task's close-out / failure, push that one task to the board named by `issue.md`'s `syncTarget` marker (define-task records it) via its `sync-task-*` engine; skipped when no sync-task skill is installed.
 
@@ -109,6 +122,6 @@ The exception is a completed red `00-check-test`: invoke `self-report(kind: issu
 
 ## Role & Boundary (Read Before Editing)
 
-This skill owns the **issue-fix execution loop**: pointed at one `work/Issue/<NN>-<slug>/`, it drains that folder's `Backlog/` — pick the topmost runnable task, run the pre-flight / dispatch / close-out checklist, dispatch the task + a skill (`agent-skill/<task.type>/` handler, else `agent-skill/default-tdd`) to an engineer agent, and accept each task by its own `acceptance` (red / green / all-green). It does NOT author tasks (`define-task`), does NOT implement code itself (the engineer agent does, guided entirely by the task), does NOT stage test data / seeds / stubs (anything needing them belongs to the workflow loop), and does NOT own the `work/Issue/` layout (`define-task`). It stamps `startedAt` / `finishedAt` and, when `issue.md` names a `syncTarget`, pushes each finished task to that board (`sync-task-*`), but does NOT own the sync mechanics (`sync-task`). There is no report and no stage handoff — a DRAINED run simply ends. On a blocking halt, it records the problem and the human's decision in `issue.md` and never resumes or re-plans automatically.
+This skill owns the **issue-fix execution loop**: pointed at one `work/Issue/<NN>-<slug>/`, it drains that folder's `Backlog/` — pick the topmost runnable task, run the pre-flight / dispatch / close-out checklist, run the task through a skill (`agent-skill/<task.type>/` handler, else `agent-skill/default-tdd`) in the mode the user picked (itself, or a spawned `tdd-engineer`), and accept each task by its own `acceptance` (red / green / all-green). It does NOT author tasks (`define-task`), does NOT work a task from its own understanding (every task goes through the dispatched skill — run by this agent in mode 1, by a spawned `tdd-engineer` in mode 2), does NOT stage test data / seeds / stubs (anything needing them belongs to the workflow loop), and does NOT own the `work/Issue/` layout (`define-task`). It stamps `startedAt` / `finishedAt` and, when `issue.md` names a `syncTarget`, pushes each finished task to that board (`sync-task-*`), but does NOT own the sync mechanics (`sync-task`). There is no report and no stage handoff — a DRAINED run simply ends. On a blocking halt, it records the problem and the human's decision in `issue.md` and never resumes or re-plans automatically.
 
 For anything outside this boundary, see the Responsibility map in `workflow/SKILL.md`.
