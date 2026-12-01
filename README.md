@@ -31,6 +31,7 @@ Their strength is *rock-solid TDD discipline* — we force them to follow the pl
 
 ## What's new
 
+- **v2.4.0** — `senior-dev` reviews reliability too (Google SRE book): can you tell it's broken (the four golden signals, a signal on every failure path), does it hold at peak load (a timeout on every call, capped retries with backoff, degrade instead of queueing, load test before a known peak), and can it come back (undo a bad release, warm up after a restart).
 - **v2.3.0** — `create-pr` writes PRs that read in about 2 minutes (real events, impact in numbers, the repo's own title style); opt-in hooks in the installer, starting with `answer-style` — every message reminds the AI to lead with the conclusion, use the team's terms and keep technical detail for when it's needed.
 - **v2.2.0** — `taskctl.py refs` checks how tasks refer to each other (a "task NN" that doesn't exist, a renumbered task, `depends_on` out of order, a file changed before it's created) before `define-task` / `create-task` pause; `define-task` can call the reviewers too.
 - **v2.1.0** — reviewers run on Opus with high effort in Claude Code; `tdd-engineer` gets a model by the task's `effort` (`low` → Haiku, `med` → Sonnet, `high` → Opus).
