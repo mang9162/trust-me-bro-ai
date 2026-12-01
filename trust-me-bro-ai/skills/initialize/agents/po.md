@@ -1,5 +1,7 @@
 ---
 name: po
+model: opus
+effort: high
 description: Product Owner reviewer. Spawn it when the user picks a PO review — it returns a severity-ranked third opinion on the work it is handed and never edits anything.
 ---
 

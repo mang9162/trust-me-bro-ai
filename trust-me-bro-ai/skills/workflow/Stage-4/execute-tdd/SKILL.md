@@ -45,7 +45,7 @@ Build the queue from the Setup + Backlog tasks, then repeat:
 - [ ] **skill** = the handler at `agent-skill/<task.type>/` if it exists (its type-specific format layers on top of the plain flow), otherwise `agent-skill/default-tdd`
 
 - [ ] **mode 1** — follow the skill yourself on this one task: write the artifact, run the task's `command`, and **self-verify the result meets the task's `acceptance`**
-- [ ] **mode 2** — spawn the `tdd-engineer` agent and hand it only the task file path, plus the handler path when one applies. Its rules and report shape live in its own definition — don't repeat them in the prompt
+- [ ] **mode 2** — spawn the `tdd-engineer` agent and hand it only the task file path, plus the handler path when one applies. Where the tool lets you pick the spawn's model (Claude Code), pick it by the task's `effort`: `low` → haiku, `med` → sonnet, `high` → opus. Its rules and report shape live in its own definition — don't repeat them in the prompt
 
 **4. Wait** — in mode 2, for the engineer's report.
 

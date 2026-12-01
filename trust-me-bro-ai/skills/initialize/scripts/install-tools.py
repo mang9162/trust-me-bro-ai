@@ -17,6 +17,9 @@ folder and format (the source body is the agent's system prompt):
   antigravity  .agents/agents/<name>.md
   zcode        .zcode/agents/<name>.md
 
+A source's `model` / `effort` fields are Claude Code values and go into the
+Claude Code file only; the other tools keep their session's model.
+
 --tools picks the tools for agents; without it, the tools that already hold
 agents written by this script are refreshed. Only files carrying the install
 marker are written, refreshed or removed; anything else is left alone.
@@ -145,14 +148,15 @@ def agent_sources():
         if not name or not desc or not body.strip():
             print(f"warn: {path.relative_to(REPO_ROOT)} needs name, description and a body — skipped")
             continue
-        agents[name] = {"description": desc, "prompt": body.rstrip() + "\n"}
+        agents[name] = {"description": desc, "prompt": body.rstrip() + "\n",
+                        "claude": [f"{k}: {fm[k]}" for k in ("model", "effort") if fm.get(k)]}
     return agents
 
 
-def md_agent(fields):
+def md_agent(fields, claude=False):
     def render(name, agent):
         lines = ["---", f"# {MARKER_TEXT}"]
-        for key in fields:
+        for key in fields + (agent["claude"] if claude else []):
             if key == "name":
                 lines.append(f"name: {name}")
             elif key == "description":
@@ -176,7 +180,7 @@ def toml_agent(name, agent):
 
 
 TOOLS = {
-    "claude": (".claude/agents", ".md", md_agent(["name", "description"])),
+    "claude": (".claude/agents", ".md", md_agent(["name", "description"], claude=True)),
     "opencode": (".opencode/agents", ".md", md_agent(["description", "mode: subagent"])),
     "codex": (".codex/agents", ".toml", toml_agent),
     "antigravity": (".agents/agents", ".md", md_agent(["name", "description"])),
